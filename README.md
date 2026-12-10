@@ -1,4 +1,4 @@
-# Innovation Club website (Node.js version)
+# Innovation Club website
 
 A complete website for a student-run innovation club: public pages for prospective members, and an officer admin area to run applications, team matching, events and content. Node.js + Express + SQLite. Two dependencies, no build step, no database server to install.
 
