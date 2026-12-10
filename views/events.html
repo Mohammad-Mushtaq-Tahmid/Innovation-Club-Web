@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import event_row %}
+{% set page_title %}Events: {{ site.club_name }}{% endset %}
+{% set page_description %}Build Nights, talks and Demo Day. Save a spot or add the whole calendar to your phone.{% endset %}
+{% block content %}
+<section class="wrap page-head">
+  <h1>Where the building happens</h1>
+  <p class="lede">Drop in to any Build Night. You do not need a team to come.</p>
+  <p><a class="btn btn-ghost btn-small" href="{{ url_for('site.events_ics') }}">Subscribe in your calendar app</a></p>
+</section>
+<section class="wrap section">
+  <div class="section-head"><h2>Upcoming</h2></div>
+  <div class="event-list">{% for e in upcoming %}{{ event_row(e) }}{% else %}<p>Nothing is scheduled right now. New dates are posted in the <a href="{{ url_for('site.news') }}">news</a>.</p>{% endfor %}</div>
+</section>
+{% if past|length %}
+<section class="wrap section past">
+  <div class="section-head"><h2>Past events</h2></div>
+  <div class="event-list">{% for e in past %}{{ event_row(e) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

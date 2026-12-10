@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}Applications{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <div class="toolbar"><h1>Applications <span class="muted">({{ total }})</span></h1>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('admin.applications_csv', status=status or none, q=term or none) }}">Download CSV</a></div>
+  <p class="pill-row"><a class="pill{{ ' on' if not status }}" href="{{ url_for('admin.applications') }}">All</a>
+    {% for s in statuses %}<a class="pill{{ ' on' if status == s }}" href="{{ url_for('admin.applications', status=s) }}">{{ s }} ({{ (counts[s] or 0) }})</a>{% endfor %}</p>
+  <form method="get" class="filters"><input type="hidden" name="status" value="{{ status }}">
+    <div class="field"><label for="q">Search name, email, ID, code or skill</label><input id="q" name="q" type="search" value="{{ term }}"></div>
+    <button class="btn btn-ghost btn-small" type="submit">Search</button></form>
+  <form method="post" action="{{ url_for('admin.applications_bulk') }}">
+    {{ csrf_field() }}<input type="hidden" name="filter" value="{{ status }}">
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th><input type="checkbox" data-select-all aria-label="Select all"></th><th>Name</th><th>Level and skills</th><th>Status</th><th>Applied</th></tr></thead>
+      <tbody>{% for a in rows %}
+        <tr><td><input type="checkbox" name="ids" value="{{ a.id }}" aria-label="Select {{ a.name }}"></td>
+          <td><a href="{{ url_for('admin.application', aid=a.id) }}">{{ a.name }}</a><br><span class="small muted">{{ a.email }}</span></td>
+          <td>{{ a.level }}<br><span class="small muted">{{ a.skills or 'No skills listed' }}</span></td>
+          <td><span class="badge status-{{ a.status }}">{{ a.status }}</span>{% if a.project_title %}<br><span class="small">{{ a.project_title }}</span>{% endif %}</td>
+          <td class="small">{{ a.submitted_at|cut(10) }}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No applications match.</td></tr>{% endfor %}</tbody></table></div>
+    {% if rows|length %}<div class="bulk"><label for="bulk-status">With selected:</label>
+      <select id="bulk-status" name="status"><option value="accepted">Accept</option><option value="waitlisted">Waitlist</option><option value="rejected">Reject</option><option value="new">Mark as under review</option></select>
+      <button class="btn btn-ghost btn-small" type="submit">Apply</button></div>{% endif %}
+  </form>
+</div>
+{% endblock %}

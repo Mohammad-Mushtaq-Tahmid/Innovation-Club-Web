@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set page_title %}News: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head">
+  <h1>News and updates</h1>
+  <p class="lede">Announcements, project milestones and guides from the officers.</p>
+  {% if categories|length > 1 %}
+  <p class="pill-row"><a class="pill{{ ' on' if not category }}" href="{{ url_for('site.news') }}">All</a>
+    {% for c in categories %}<a class="pill{{ ' on' if category == c }}" href="{{ url_for('site.news', category=c) }}">{{ c }}</a>{% endfor %}</p>
+  {% endif %}
+</section>
+<section class="wrap section">
+  <div class="post-list">
+    {% for p in posts %}
+    <article class="post-card">
+      <p class="small muted">{{ p.category }}, {{ p.created_at|cut(10)|fdate }}</p>
+      <h2 class="h3"><a href="{{ url_for('site.post', slug=p.slug) }}">{{ p.title }}</a></h2>
+      <p>{{ p.body|truncate(220) }}</p>
+    </article>
+    {% else %}<p>No posts yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

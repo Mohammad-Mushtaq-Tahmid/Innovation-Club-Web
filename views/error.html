@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set page_title %}{{ title }}: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ text }}</p>
+  <p><a class="btn btn-primary" href="{{ url_for('site.home') }}">Back to the homepage</a>
+     <a class="btn btn-ghost" href="{{ url_for('site.projects') }}">Browse projects</a></p>
+</section>
+{% endblock %}

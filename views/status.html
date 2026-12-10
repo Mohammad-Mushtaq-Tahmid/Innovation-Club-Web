@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set page_title %}Check your application: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>Check your application</h1>
+  <p class="lede">Enter the email you applied with and the reference code you were given.</p>
+</section>
+<section class="wrap narrow section">
+  <form method="post" class="form" novalidate>
+    {{ csrf_field() }}
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="ref">Reference code</label><input id="ref" name="ref" required placeholder="IC-XXXXXX" autocomplete="off" maxlength="12"></div>
+    <button class="btn btn-primary" type="submit">Check status</button>
+  </form>
+  {% if result %}
+  <div class="notice status-result">
+    <h2>{{ result.label }}</h2>
+    <p>{{ result.text }}</p>
+    {% if result.row.status == 'placed' and result.row.project_title %}
+      <p>Your project: <a href="{{ url_for('site.project', slug=result.row.project_slug) }}">{{ result.row.project_title }}</a></p>{% endif %}
+    <p class="small muted">Application for {{ result.row.name }}, sent {{ result.row.submitted_at|cut(10)|fdate }}.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

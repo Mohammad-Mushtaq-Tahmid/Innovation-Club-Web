@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}Change password{% endset %}
+{% block content %}
+<div class="wrap admin-main narrow">
+  <h1>Change password</h1>
+  <p class="pill-row"><a class="pill" href="{{ url_for('admin.settings') }}">Club details</a><a class="pill on" href="{{ url_for('admin.account') }}">Change password</a></p>
+  <p class="muted">Signed in as {{ g.admin.username }}.</p>
+  <form method="post" class="form" novalidate>{{ csrf_field() }}
+    <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="new">New password</label><input id="new" name="new" type="password" autocomplete="new-password" minlength="10" required><p class="hint">At least 10 characters.</p></div>
+    <div class="field"><label for="again">New password again</label><input id="again" name="again" type="password" autocomplete="new-password" required></div>
+    <button class="btn btn-primary" type="submit">Change password</button>
+  </form>
+</div>
+{% endblock %}

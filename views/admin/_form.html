@@ -1,0 +1,17 @@
+{% macro control(f, value, errors) %}
+{% if f.type == 'checkbox' %}
+<div class="field"><label class="check"><input type="checkbox" id="{{ f.name }}" name="{{ f.name }}" value="1"{{ ' checked' if value }}> {{ f.label }}</label>
+  {% if f.help %}<p class="hint">{{ f.help }}</p>{% endif %}</div>
+{% else %}
+<div class="field{{ ' has-error' if errors[f.name] }}">
+  <label for="{{ f.name }}">{{ f.label }}{% if f.required %} <span class="muted">(required)</span>{% endif %}</label>
+  {% if f.type == 'textarea' %}<textarea id="{{ f.name }}" name="{{ f.name }}" rows="8" maxlength="{{ f.maxlen }}">{{ value }}</textarea>
+  {% elif f.type == 'select' %}<select id="{{ f.name }}" name="{{ f.name }}">{% for c in f.choices %}<option{{ ' selected' if value == c }}>{{ c }}</option>{% endfor %}</select>
+  {% elif f.type == 'number' %}<input id="{{ f.name }}" name="{{ f.name }}" type="number" min="0" max="100000" value="{{ value }}">
+  {% elif f.type in ['date', 'time', 'url', 'email'] %}<input id="{{ f.name }}" name="{{ f.name }}" type="{{ f.type }}" maxlength="{{ f.maxlen }}" value="{{ value }}"{{ ' required' if f.required }}>
+  {% else %}<input id="{{ f.name }}" name="{{ f.name }}" maxlength="{{ f.maxlen }}" value="{{ value }}"{{ ' required' if f.required }}>{% endif %}
+  {% if f.help %}<p class="hint">{{ f.help }}</p>{% endif %}
+  {% if errors[f.name] %}<p class="field-error">{{ errors[f.name] }}</p>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}

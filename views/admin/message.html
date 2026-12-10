@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}{{ m.subject }}{% endset %}
+{% block content %}
+<div class="wrap admin-main narrow">
+  <p class="small"><a href="{{ url_for('admin.messages') }}">All messages</a></p>
+  <h1>{{ m.subject }}</h1>
+  <p class="muted">From {{ m.name }} &lt;{{ m.email }}&gt;, {{ m.created_at|cut(16) }}</p>
+  <div class="prose">{{ m.body|paragraphs }}</div>
+  <div class="actions"><a class="btn btn-primary btn-small" href="mailto:{{ m.email }}?subject=Re: {{ m.subject|urlencode }}">Reply by email</a>
+    <form method="post" action="{{ url_for('admin.message_delete', mid=m.id) }}" class="inline" data-confirm="Delete this message?">{{ csrf_field() }}<button class="btn btn-danger btn-small" type="submit">Delete</button></form></div>
+</div>
+{% endblock %}

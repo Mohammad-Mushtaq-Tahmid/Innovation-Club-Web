@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set page_title %}Application received: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>Application received</h1>
+  <p class="lede">Thank you. Keep this reference code. It is the only way to check your status.</p>
+  <p class="ref-code" data-copy-source>{{ ref }}</p>
+  <p><button class="btn btn-ghost btn-small" type="button" data-copy>Copy code</button></p>
+  <p>Use it with your email on the <a href="{{ url_for('site.status') }}">status page</a>.
+     {% if site.auto_accept %}You are already in the matching pool.{% else %}An officer will review your application first.{% endif %}</p>
+  <p class="actions"><a class="btn btn-primary" href="{{ url_for('site.events') }}">See upcoming events</a>
+    <a class="btn btn-ghost" href="{{ url_for('site.projects') }}">Browse projects</a></p>
+</section>
+{% endblock %}

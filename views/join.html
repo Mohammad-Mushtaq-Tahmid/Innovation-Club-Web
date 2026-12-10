@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% set page_title %}Apply to join: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>Tell us what you want to build</h1>
+  <p class="lede">Takes about three minutes. Beginners are welcome. After you apply you get a reference code to follow your application.</p>
+</section>
+<section class="wrap narrow section">
+{% if not site.recruiting_open %}
+  <div class="notice"><h2>Applications are closed for now</h2>
+  <p>Come to an upcoming event, or <a href="{{ url_for('site.contact') }}">send us a message</a> and we will tell you when they reopen.</p></div>
+{% else %}
+  {% if errors|length %}
+  <div class="error-summary" role="alert"><h2>Fix {{ errors|length }} thing{{ '' if errors|length == 1 else 's' }} and send again</h2>
+    <ul>{% for k, msg in errors %}<li><a href="#{{ k }}">{{ msg }}</a></li>{% endfor %}</ul></div>
+  {% endif %}
+  <form method="post" class="form" novalidate>
+    {{ csrf_field() }}
+    <fieldset><legend>About you</legend>
+      {% call field('name', 'Full name', errors) %}<input id="name" name="name" required maxlength="80" autocomplete="name" value="{{ form.get('name', '') }}">{% endcall %}
+      {% call field('student_id', 'Student ID', errors) %}<input id="student_id" name="student_id" required maxlength="24" autocomplete="off" value="{{ form.get('student_id', '') }}">{% endcall %}
+      {% call field('email', 'Email', errors, 'Use an address you check. We use it to look up your application.') %}<input id="email" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ form.get('email', '') }}">{% endcall %}
+    </fieldset>
+    <fieldset><legend>What you can do</legend>
+      {% call field('level', 'Experience level', errors) %}
+      <select id="level" name="level" required><option value="" disabled{{ ' selected' if not form.get('level') }}>Choose one</option>
+        {% for l in levels %}<option{{ ' selected' if form.get('level') == l }}>{{ l }}</option>{% endfor %}</select>{% endcall %}
+      {% call field('role', 'What do you want to help build?', errors) %}
+      <select id="role" name="role" required><option value="" disabled{{ ' selected' if not form.get('role') }}>Choose one</option>
+        {% for r in roles %}<option{{ ' selected' if form.get('role') == r }}>{{ r }}</option>{% endfor %}</select>{% endcall %}
+      <div class="field{{ ' has-error' if errors['skills'] }}" id="skills">
+        <span class="label">Your skills</span>
+        <p class="hint">Tick any that apply. Skills are used for team matching. No skills yet? Skip this and choose a project below.</p>
+        <div class="check-grid">{% for s in skills %}<label class="check"><input type="checkbox" name="skills" value="{{ s }}"{{ ' checked' if s in selected }}> {{ s }}</label>{% endfor %}</div>
+        {% if errors['skills'] %}<p class="field-error">{{ errors['skills'] }}</p>{% endif %}
+      </div>
+      {% call field('other_skills', 'Other skills (optional)', errors, 'Separate with commas, e.g. Rust, Photography.') %}<input id="other_skills" name="other_skills" maxlength="200" value="{{ form.get('other_skills', '') }}">{% endcall %}
+    </fieldset>
+    <fieldset><legend>Projects you like</legend>
+      <p class="hint">Optional. Your choices count when we match you, and you can leave them blank.
+        {% if not projects|length %}No project has open slots right now.{% endif %}</p>
+      {% for n in [1, 2, 3] %}
+      <div class="field"><label for="choice{{ n }}">{{ ['First', 'Second', 'Third'][n - 1] }} choice</label>
+        <select id="choice{{ n }}" name="choice{{ n }}" data-choice><option value="">No preference</option>
+          {% for p in projects %}<option value="{{ p.id }}"{{ ' selected' if form.get('choice' ~ n)|string == p.id|string }}>{{ p.title }}</option>{% endfor %}</select></div>
+      {% endfor %}
+    </fieldset>
+    <fieldset><legend>Last bits</legend>
+      {% call field('portfolio', 'Portfolio or GitHub link (optional)', errors) %}<input id="portfolio" name="portfolio" type="url" maxlength="300" placeholder="https://" value="{{ form.get('portfolio', '') }}">{% endcall %}
+      {% call field('message', 'Anything you want us to know (optional)', errors) %}<textarea id="message" name="message" rows="4" maxlength="1000">{{ form.get('message', '') }}</textarea>{% endcall %}
+      <label class="check"><input type="checkbox" name="public_name" value="1"{{ ' checked' if form.get('public_name') }}> Show my name on my project's team page once I am placed</label>
+      <div class="field{{ ' has-error' if errors['consent'] }}">
+        <label class="check"><input type="checkbox" id="consent" name="consent" value="1" required{{ ' checked' if form.get('consent') }}> I agree that the club stores what I enter here and that club officers can read it.</label>
+        {% if errors['consent'] %}<p class="field-error">{{ errors['consent'] }}</p>{% endif %}
+      </div>
+    </fieldset>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p><button class="btn btn-primary" type="submit">Send application</button></p>
+  </form>
+{% endif %}
+</section>
+{% endblock %}

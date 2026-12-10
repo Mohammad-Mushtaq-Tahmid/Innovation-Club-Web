@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}{{ spec.plural }}{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <div class="toolbar"><h1>{{ spec.plural }}</h1><a class="btn btn-primary btn-small" href="{{ url_for('admin.res_new', res=res) }}">Add {{ spec.singular }}</a></div>
+  <div class="table-wrap"><table class="table">
+    <thead><tr>{% for key, label in spec.cols %}<th>{{ label }}</th>{% endfor %}<th>Actions</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr>{% for key, label in spec.cols %}<td>
+        {%- if types[key] == 'checkbox' or key == 'published' %}{{ 'Yes' if r[key] else 'No' }}
+        {%- elif key == 'event_date' %}{{ r[key]|fdate }}
+        {%- elif key == 'created_at' %}{{ r[key]|cut(10) }}
+        {%- elif loop.first %}<a href="{{ url_for('admin.res_edit', res=res, rid=r.id) }}">{{ r[key] }}</a>
+        {%- else %}{{ r[key]|string|truncate(60) }}{% endif -%}</td>{% endfor %}
+        <td class="row-actions">
+          <a href="{{ url_for('admin.res_edit', res=res, rid=r.id) }}">Edit</a>
+          {% if spec.public and r.slug %}<a href="{{ url_for(spec.public, slug=r.slug) }}">View</a>{% endif %}
+          {% if res == 'events' %}<a href="{{ url_for('admin.rsvps', rid=r.id) }}">RSVPs</a>{% endif %}
+          <form method="post" action="{{ url_for('admin.res_delete', res=res, rid=r.id) }}" class="inline" data-confirm="Delete this {{ spec.singular }}?">{{ csrf_field() }}<button class="btn-link danger" type="submit">Delete</button></form></td></tr>
+    {% else %}<tr><td colspan="{{ spec.cols|length + 1 }}" class="muted">Nothing here yet. Add the first {{ spec.singular }}.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

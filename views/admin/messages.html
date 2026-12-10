@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}Messages{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <h1>Messages</h1>
+  <div class="table-wrap"><table class="table"><thead><tr><th>From</th><th>Subject</th><th>Received</th></tr></thead>
+    <tbody>{% for m in rows %}<tr class="{{ '' if m.is_read else 'unread' }}"><td>{{ m.name }}<br><span class="small muted">{{ m.email }}</span></td>
+      <td><a href="{{ url_for('admin.message', mid=m.id) }}">{{ m.subject }}</a></td><td class="small">{{ m.created_at|cut(16) }}</td></tr>
+    {% else %}<tr><td colspan="3" class="muted">No messages yet. They appear here when someone uses the contact form.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}{{ a.name }}{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <p class="small"><a href="{{ url_for('admin.applications') }}">All applications</a></p>
+  <h1>{{ a.name }} <span class="badge status-{{ a.status }}">{{ a.status }}</span></h1>
+  <div class="two-col even">
+    <section>
+      <dl class="facts">
+        <dt>Reference</dt><dd>{{ a.ref_code }}</dd>
+        <dt>Email</dt><dd><a href="mailto:{{ a.email }}">{{ a.email }}</a></dd>
+        <dt>Student ID</dt><dd>{{ a.student_id }}</dd>
+        <dt>Wants to help build</dt><dd>{{ a.role }}</dd>
+        <dt>Experience</dt><dd>{{ a.level }}</dd>
+        <dt>Skills</dt><dd>{{ a.skills or 'None listed' }}</dd>
+        <dt>Project choices</dt><dd>{% for c in choices %}{{ c.rank }}. <a href="{{ url_for('site.project', slug=c.slug) }}">{{ c.title }}</a>{{ '<br>'|safe if not loop.last }}{% else %}None{% endfor %}</dd>
+        {% if a.portfolio %}<dt>Portfolio</dt><dd><a href="{{ a.portfolio }}" rel="noopener noreferrer">{{ a.portfolio }}</a></dd>{% endif %}
+        <dt>Applied</dt><dd>{{ a.submitted_at }}</dd>
+        <dt>Name on team page</dt><dd>{{ 'Allowed' if a.public_name else 'Keep private' }}</dd>
+      </dl>
+      {% if a.message %}<h2>Their message</h2><div class="prose">{{ a.message|paragraphs }}</div>{% endif %}
+    </section>
+    <section>
+      {% if a.project_title %}
+      <div class="notice"><h2>Placed in {{ a.project_title }}</h2>
+        <form method="post" action="{{ url_for('admin.application_unassign', aid=a.id) }}" data-confirm="Remove {{ a.name }} from the team?">{{ csrf_field() }}
+          <button class="btn btn-ghost btn-small" type="submit">Remove from team</button></form></div>
+      {% endif %}
+      <h2>Decision</h2>
+      <form method="post" class="inline-form">{{ csrf_field() }}<input type="hidden" name="action" value="status">
+        {% for s in statuses %}<button class="btn {{ 'btn-primary' if a.status == s else 'btn-ghost' }} btn-small" name="status" value="{{ s }}" type="submit">{{ {'new': 'Under review', 'accepted': 'Accept', 'waitlisted': 'Waitlist', 'rejected': 'Reject'}[s] }}</button>{% endfor %}</form>
+      <p class="small muted">Only accepted applicants are included in team matching.</p>
+      <h2>Private note</h2>
+      <form method="post" class="form">{{ csrf_field() }}<input type="hidden" name="action" value="note">
+        <div class="field"><label class="visually-hidden" for="note">Note</label><textarea id="note" name="note" rows="4" maxlength="1000">{{ a.admin_note }}</textarea></div>
+        <button class="btn btn-ghost btn-small" type="submit">Save note</button></form>
+      <h2>Delete</h2>
+      <form method="post" data-confirm="Delete this application permanently?">{{ csrf_field() }}<input type="hidden" name="action" value="delete">
+        <button class="btn btn-danger btn-small" type="submit">Delete application</button></form>
+    </section>
+  </div>
+</div>
+{% endblock %}

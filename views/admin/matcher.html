@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}Team matcher{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <h1>Team matcher</h1>
+  <p class="lede">Accepted applicants are matched to projects with open slots. Review the suggestions, change any you disagree with, then confirm. <strong>Only what you see here is saved.</strong></p>
+  {% if new_count %}<div class="notice"><p>{{ new_count }} application{{ 's are' if new_count != 1 else ' is' }} still under review and not included. <a href="{{ url_for('admin.applications', status='new') }}">Review them</a></p></div>{% endif %}
+  <details class="faq"><summary>How the suggestions are made</summary><div class="prose">
+    <p>Each project's score for an applicant is the share of the skills it needs that the applicant has. Having extra skills never lowers it. Ranking a project first, second or third adds a small bonus (0.15, 0.10, 0.05). Applicants are offered their chosen projects first, then any project that needs their skills.</p>
+    <p>If two applicants score the same for the last slot, the one who applied first gets it. The result is a stable matching: no applicant and project would both prefer each other over what they were given.</p></div></details>
+
+  <h2>Suggested placements</h2>
+  {% if rows|length %}
+  <form method="post" action="{{ url_for('admin.matcher_confirm') }}">{{ csrf_field() }}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Applicant</th><th>Place in</th><th>Why</th></tr></thead>
+      <tbody>{% for r in rows %}
+        <tr><td><a href="{{ url_for('admin.application', aid=r.app.id) }}">{{ r.app.name }}</a><br><span class="small muted">{{ r.app.level }}: {{ r.app.skills or 'no skills listed' }}</span></td>
+          <td><label class="visually-hidden" for="assign-{{ r.app.id }}">Project for {{ r.app.name }}</label>
+            <select id="assign-{{ r.app.id }}" name="assign-{{ r.app.id }}">
+              <option value="">Do not place</option>
+              {% for p in projects %}<option value="{{ p.id }}"{{ ' selected' if p.id == r.project.id }}>{{ p.title }} ({{ p.capacity }} open)</option>{% endfor %}</select></td>
+          <td class="small">{% if r.detail.rank %}Chose it as number {{ r.detail.rank }}. {% endif %}
+            Covers {{ r.detail.covered|length }} of {{ r.detail.covered|length + r.detail.missing|length }} skills needed{% if r.detail.covered|length %}: {{ r.detail.covered|join(', ') }}{% endif %}.
+            {% if r.detail.missing|length %}<span class="muted">Missing: {{ r.detail.missing|join(', ') }}.</span>{% endif %}</td></tr>
+      {% endfor %}</tbody></table></div>
+    <p><button class="btn btn-primary" type="submit">Confirm {{ rows|length }} placement{{ '' if rows|length == 1 else 's' }}</button>
+      <span class="small muted">A project that fills up before you confirm will skip the extra people.</span></p>
+  </form>
+  {% else %}<p class="muted">Nothing to place. Accept some applications, or add open slots to a project.</p>{% endif %}
+
+  {% if unmatched|length %}
+  <h2>Not matched</h2>
+  <div class="table-wrap"><table class="table"><tbody>{% for a, why in unmatched %}
+    <tr><td><a href="{{ url_for('admin.application', aid=a.id) }}">{{ a.name }}</a><br><span class="small muted">{{ a.skills or 'no skills listed' }}</span></td><td class="small">{{ why }}</td></tr>{% endfor %}</tbody></table></div>
+  {% endif %}
+
+  <h2>Current teams</h2>
+  <div class="team-admin">{% for p in all_projects %}
+    <section class="panel"><h3><a href="{{ url_for('admin.res_edit', res='projects', rid=p.id) }}">{{ p.title }}</a></h3>
+      <p class="small muted">{{ p.team_size }} on team, {{ p.capacity }} open slot{{ '' if p.capacity == 1 else 's' }}</p>
+      {% if teams[p.id] %}<ul class="plain">{% for m in teams[p.id] %}<li>{{ m.name }}
+        <form method="post" action="{{ url_for('admin.application_unassign', aid=m.id) }}" class="inline" data-confirm="Remove {{ m.name }} from {{ p.title }}?">{{ csrf_field() }}
+          <input type="hidden" name="next" value="{{ url_for('admin.matcher') }}"><button class="btn-link" type="submit">Remove</button></form></li>{% endfor %}</ul>
+      {% else %}<p class="small muted">No one placed through the matcher yet.</p>{% endif %}</section>{% endfor %}</div>
+</div>
+{% endblock %}

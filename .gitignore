@@ -1,0 +1,18 @@
+# Local data. Never commit: it holds real applicants' names, emails and student IDs.
+instance/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+
+# Dependencies (npm install recreates this folder)
+node_modules/
+npm-debug.log*
+
+# Editor and system files
+.DS_Store
+
+# Leftover from the removed Python version
+.venv/
+__pycache__/

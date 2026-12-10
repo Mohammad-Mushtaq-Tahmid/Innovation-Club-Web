@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% set admin_title %}Dashboard{% endset %}
+{% block content %}
+<div class="wrap admin-main">
+  <h1>Dashboard</h1>
+  {% if demo %}
+  <div class="notice"><h2>Sample content is on the site</h2>
+    <p>{{ demo }} sample items (projects, events, news, people) are showing so you can see how things look. Remove them before real students visit.</p>
+    <form method="post" action="{{ url_for('admin.demo_remove') }}" data-confirm="Delete all sample content? Real content you added stays.">
+      {{ csrf_field() }}<input type="hidden" name="confirm" value="yes"><button class="btn btn-ghost btn-small" type="submit">Remove sample content</button></form></div>
+  {% endif %}
+  <div class="stat-grid">
+    <a class="stat" href="{{ url_for('admin.applications', status='new') }}"><b>{{ stats.new }}</b> waiting for review</a>
+    <a class="stat" href="{{ url_for('admin.matcher') }}"><b>{{ stats.ready }}</b> accepted, ready to place</a>
+    <a class="stat" href="{{ url_for('admin.applications', status='placed') }}"><b>{{ stats.placed }}</b> placed in teams</a>
+    <a class="stat" href="{{ url_for('admin.matcher') }}"><b>{{ stats.slots }}</b> open project slots</a>
+    <a class="stat" href="{{ url_for('admin.messages') }}"><b>{{ stats.unread }}</b> unread messages</a>
+  </div>
+  {% if todo|length %}<div class="notice"><h2>To finish setting up</h2><ul>{% for t in todo %}<li>{{ t }}</li>{% endfor %}</ul>
+    <a href="{{ url_for('admin.settings') }}">Open settings</a></div>{% endif %}
+  <div class="two-col even">
+    <section><h2>Newest applications</h2>
+      {% for a in recent %}<p><a href="{{ url_for('admin.application', aid=a.id) }}">{{ a.name }}</a> <span class="badge status-{{ a.status }}">{{ a.status }}</span> <span class="small muted">{{ a.submitted_at|cut(10) }}</span></p>
+      {% else %}<p class="muted">No applications yet.</p>{% endfor %}
+      <p><a href="{{ url_for('admin.applications') }}">All applications</a></p></section>
+    <section><h2>Upcoming events</h2>
+      {% for e in events %}<p><a href="{{ url_for('admin.rsvps', rid=e.id) }}">{{ e.title }}</a> <span class="small muted">{{ e.event_date|fdate }}, {{ e.going }}{{ ' of ' ~ e.capacity if e.capacity }} going</span></p>
+      {% else %}<p class="muted">Nothing scheduled.</p>{% endfor %}
+      <p><a href="{{ url_for('admin.res_new', res='events') }}">Add an event</a></p></section>
+  </div>
+</div>
+{% endblock %}

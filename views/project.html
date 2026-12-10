@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stage_rail, glyph %}
+{% set page_title %}{{ p.title }}: {{ site.club_name }}{% endset %}
+{% set page_description %}{{ p.summary }}{% endset %}
+{% block content %}
+<section class="phead tag-{{ p.tag|tagslug }}">
+  <div class="wrap phead-grid">
+    <div class="prow-mark phead-mark">{{ glyph(p.tag) }}</div>
+    <div>
+      <p class="small"><a href="{{ url_for('site.projects') }}">All projects</a></p>
+      <h1>{{ p.title }}</h1>
+      <p class="lede">{{ p.summary }}</p>
+      {{ stage_rail(p.stage) }}
+    </div>
+  </div>
+</section>
+<section class="wrap two-col">
+  <div class="prose">
+    {% if p.description %}{{ p.description|paragraphs }}{% else %}<p>The team has not written a full description yet.</p>{% endif %}
+  </div>
+  <aside class="side-panel">
+    <h2>Join this team</h2>
+    {% if p.capacity > 0 %}
+      <p><span class="chip chip-open">{{ p.capacity }} open slot{{ 's' if p.capacity != 1 }}</span></p>
+      {% if p.skills %}<p class="small muted">Skills this team needs</p>
+      <ul class="tag-list">{% for s in p.skills|skills %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if site.recruiting_open %}<a class="btn btn-primary" href="{{ url_for('site.join', project=p.id) }}">Apply to this project</a>
+      {% else %}<p class="small">Applications are closed right now.</p>{% endif %}
+    {% else %}
+      <p>This team is full for now. Come to a Build Night, or <a href="{{ url_for('site.projects', open=1) }}">find a project with open slots</a>.</p>
+    {% endif %}
+    {% if p.repo_url or p.demo_url %}
+    <h3>Links</h3>
+    <ul class="plain">
+      {% if p.demo_url %}<li><a href="{{ p.demo_url }}" rel="noopener">Try it</a></li>{% endif %}
+      {% if p.repo_url %}<li><a href="{{ p.repo_url }}" rel="noopener">Source code</a></li>{% endif %}
+    </ul>
+    {% endif %}
+    <h3>The team</h3>
+    {% if members|length or hidden %}
+    <ul class="plain">{% for m in members %}<li>{{ m.name }}{% if m.role %} <span class="muted">{{ m.role }}</span>{% endif %}</li>{% endfor %}
+      {% if hidden %}<li class="muted">and {{ hidden }} more</li>{% endif %}</ul>
+    {% else %}<p class="small muted">No members yet.</p>{% endif %}
+  </aside>
+</section>
+{% endblock %}

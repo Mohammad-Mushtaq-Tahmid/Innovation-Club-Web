@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% set page_title %}{{ e.title }}: {{ site.club_name }}{% endset %}
+{% set page_description %}{{ e.event_date|fdate }}{% if e.location %} at {{ e.location }}{% endif %}. {{ e.description|truncate(120) }}{% endset %}
+{% block content %}
+<section class="wrap page-head">
+  <p class="small"><a href="{{ url_for('site.events') }}">All events</a></p>
+  <h1>{{ e.title }}</h1>
+  <p class="lede">{{ e.event_date|fdate }}{% if e.start_time %}, {{ e|timerange }}{% endif %}{% if e.location %}<br>{{ e.location }}{% endif %}</p>
+  {% if not is_past %}<p class="countdown big" data-countdown="{{ e.event_date }}T{{ e.start_time or '00:00' }}:00"></p>{% endif %}
+</section>
+<section class="wrap two-col">
+  <div class="prose">{% if e.description %}{{ e.description|paragraphs }}{% else %}<p>More details are coming soon.</p>{% endif %}
+    <p><a href="{{ url_for('site.event_ics', slug=e.slug) }}">Add this event to your calendar</a></p></div>
+  <aside class="side-panel" id="rsvp">
+    <h2>Save a spot</h2>
+    {% if is_past %}
+      <p>This event has finished. See <a href="{{ url_for('site.events') }}">what is coming up</a>.</p>
+    {% elif full %}
+      <p><span class="chip">Full</span></p><p>All {{ e.capacity }} spots are taken. Check back in case someone cancels.</p>
+    {% else %}
+      <p class="small muted">{% if e.capacity %}{{ e.going }} of {{ e.capacity }} spots taken{% else %}{{ e.going }} going{% endif %}</p>
+      <form method="post" action="{{ url_for('site.rsvp', slug=e.slug) }}" class="form">
+        {{ csrf_field() }}
+        <div class="field"><label for="name">Your name</label><input id="name" name="name" required maxlength="80" autocomplete="name"></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="120" autocomplete="email"></div>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <button class="btn btn-primary" type="submit">Save my spot</button>
+      </form>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

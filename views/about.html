@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set page_title %}About: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>About the {{ site.club_name }}</h1>
+  <div class="prose lede-block">{{ site.about_text|paragraphs }}</div>
+  {% if site.location or site.address %}<p><strong>Where we meet:</strong> {{ site.location }}{% if site.location and site.address %}, {% endif %}{{ site.address }}{% if site.map_url %} <a href="{{ site.map_url }}" rel="noopener">Open in a map</a>{% endif %}</p>{% endif %}
+</section>
+{% if officers|length %}
+<section class="wrap section">
+  <div class="section-head"><h2>The team running the club</h2></div>
+  <div class="team-grid">
+    {% for o in officers %}<article class="person"><h3>{{ o.name }}</h3><p class="small"><strong>{{ o.title }}</strong></p>{% if o.bio %}<p class="small muted">{{ o.bio }}</p>{% endif %}</article>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if faqs|length %}
+<section class="wrap narrow section">
+  <div class="section-head"><h2>Questions people ask</h2></div>
+  {% for f in faqs %}<details class="faq"><summary>{{ f.question }}</summary><div class="prose">{{ f.answer|paragraphs }}</div></details>{% endfor %}
+</section>
+{% endif %}
+<section class="cta-band"><div class="wrap">
+  <h2>Still have a question?</h2><p>Send us a message and an officer will reply.</p>
+  <a class="btn btn-primary" href="{{ url_for('site.contact') }}">Contact the club</a></div></section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% macro stage_rail(stage) %}
+{% set stages = ["Idea", "Prototype", "MVP", "Launched"] %}
+{% set cur = stages.indexOf(stage) if stage in stages else 0 %}
+<ol class="rail" aria-label="Stage: {{ stage }}">
+  {% for s in stages %}<li class="{{ 'on' if loop.index0 <= cur }}{{ ' now' if loop.index0 == cur }}"><span>{{ s }}</span></li>{% endfor %}
+</ol>
+{% endmacro %}
+
+{# One small drawing per category. They sit on a tile in the category's colour. #}
+{% macro glyph(tag) %}
+<svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+{%- if tag == 'Graphics' %}<circle cx="24" cy="21" r="12"/><path d="M17 16a9 9 0 0 1 7-4.5"/><ellipse cx="24" cy="40" rx="13" ry="3.2"/>
+{%- elif tag == 'Hardware' %}<rect x="13" y="13" width="22" height="22" rx="3"/><rect x="19.5" y="19.5" width="9" height="9" rx="1.5"/><path d="M19 8v5M29 8v5M19 35v5M29 35v5M8 19h5M8 29h5M35 19h5M35 29h5"/>
+{%- elif tag == 'AI/ML' %}<circle cx="11" cy="14" r="3.5"/><circle cx="11" cy="34" r="3.5"/><circle cx="24" cy="24" r="3.5"/><circle cx="37" cy="14" r="3.5"/><circle cx="37" cy="34" r="3.5"/><path d="M14 15l7 7M14 33l7-7M27 22l7-6M27 26l7 6"/>
+{%- elif tag == 'Web' %}<rect x="7" y="11" width="34" height="26" rx="3.5"/><path d="M7 19h34M13 15h.01M18 15h.01"/>
+{%- elif tag == 'Mobile' %}<rect x="14" y="6" width="20" height="36" rx="4"/><path d="M21 36h6"/>
+{%- elif tag == 'Business' %}<path d="M10 38V28M20 38V20M30 38V25M40 38V12M8 41h34"/>
+{%- elif tag == 'Design' %}<path d="M10 38l4-12 18-18 8 8-18 18z"/><path d="M14 26l8 8"/>
+{%- else %}<path d="M24 7l4.5 12.5L41 24l-12.5 4.5L24 41l-4.5-12.5L7 24l12.5-4.5z"/>
+{%- endif %}
+</svg>
+{% endmacro %}
+
+{# A project as a row: what it is, what it needs, how full it is. The left edge and tile carry the category colour. #}
+{% macro project_row(p) %}
+<article class="prow tag-{{ p.tag|tagslug }}" data-project data-id="{{ p.id }}" data-title="{{ p.title|lower }}" data-tag="{{ p.tag }}" data-stage="{{ p.stage }}"
+         data-open="{{ 1 if p.capacity > 0 else 0 }}" data-skills="{{ p.skills }}" data-text="{{ (p.title ~ ' ' ~ p.summary ~ ' ' ~ p.skills)|lower }}">
+  <div class="prow-mark">{{ glyph(p.tag) }}</div>
+  <div class="prow-main">
+    <h3><a href="{{ url_for('site.project', slug=p.slug) }}">{{ p.title }}</a></h3>
+    <p>{{ p.summary }}</p>
+    {{ stage_rail(p.stage) }}
+    {% if p.skills %}<ul class="needs" aria-label="Skills this team needs">{% for s in p.skills|skills %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  <div class="prow-side">
+    {% if p.capacity > 0 %}<span class="chip chip-open">{{ p.capacity }} open slot{{ 's' if p.capacity != 1 }}</span>
+    {% else %}<span class="chip">Team is full</span>{% endif %}
+    <p class="fit" data-fit hidden></p>
+    {% if p.capacity > 0 %}<a class="btn btn-small" data-apply href="{{ url_for('site.join', project=p.id) }}">Apply to this project</a>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro event_row(e) %}
+{% set d = e.event_date.split('-') %}
+<article class="event-row">
+  <time class="date-block" datetime="{{ e.event_date }}"><b>{{ d[2]|int }}</b>{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d[1]|int - 1] }}</time>
+  <div>
+    <h3><a href="{{ url_for('site.event', slug=e.slug) }}">{{ e.title }}</a></h3>
+    <p class="small muted">{{ e.event_date|fdate }}{% if e.start_time %}, {{ e|timerange }}{% endif %}{% if e.location and not e.default_place %}, {{ e.location }}{% endif %}</p>
+    {% if e.description %}<p>{{ e.description|truncate(140) }}</p>{% endif %}
+  </div>
+  {% if e.capacity %}<p class="small muted event-count">{{ e.going }} of {{ e.capacity }} spots taken</p>
+  {% elif e.going %}<p class="small muted event-count">{{ e.going }} going</p>{% endif %}
+</article>
+{% endmacro %}
+
+{# Label + control + error wrapper. Use: {% call field('name', 'Full name', errors) %}<input ...>{% endcall %} #}
+{% macro field(name, label, errors, hint='') %}
+<div class="field{{ ' has-error' if errors[name] }}">
+  <label for="{{ name }}">{{ label }}</label>
+  {{ caller() }}
+  {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+  {% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}

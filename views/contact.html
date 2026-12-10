@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set page_title %}Contact: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap page-head narrow">
+  <h1>Contact the club</h1>
+  <p class="lede">Questions about joining, a talk you would like to give, or a partnership. An officer will reply by email.</p>
+</section>
+<section class="wrap narrow section">
+  <form method="post" class="form" novalidate>
+    {{ csrf_field() }}
+    <div class="field"><label for="name">Your name</label><input id="name" name="name" required maxlength="80" value="{{ form.get('name', '') }}" autocomplete="name"></div>
+    <div class="field"><label for="email">Your email</label><input id="email" name="email" type="email" required maxlength="120" value="{{ form.get('email', '') }}" autocomplete="email"></div>
+    <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" required maxlength="120" value="{{ form.get('subject', '') }}"></div>
+    <div class="field"><label for="body">Message</label><textarea id="body" name="body" rows="6" required maxlength="3000">{{ form.get('body', '') }}</textarea></div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn btn-primary" type="submit">Send message</button>
+  </form>
+  {% if site.email or site.location or site.address %}<p class="small muted">You can also reach us{% if site.email %} at <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.location or site.address %}{{ ", or visit " if site.email else " by visiting " }}{{ site.location }}{% if site.location and site.address %}, {% endif %}{{ site.address }}{% if site.map_url %} (<a href="{{ site.map_url }}" rel="noopener">map</a>){% endif %}{% endif %}.</p>{% endif %}
+</section>
+{% endblock %}

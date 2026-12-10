@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import project_row %}
+{% set page_title %}Projects: {{ site.club_name }}{% endset %}
+{% set page_description %}Every project the {{ site.club_name }} is building or has shipped, with the skills each one needs.{% endset %}
+{% block content %}
+<section class="wrap page-head">
+  <h1>What we are building</h1>
+  <p class="lede">Every project started as a rough idea. Tell us what you can do and we will show where you fit.</p>
+</section>
+
+{# Needs JavaScript, so it only appears when JavaScript is on. The filters below work without it. #}
+<section class="wrap finder js-only" data-finder aria-labelledby="finder-title">
+  <h2 id="finder-title">What can you do?</h2>
+  <p class="muted">Pick your skills. The projects re-order by how many of their needed skills you already have, and Apply fills in your form.</p>
+  <ul class="skill-chips">{% for s in skill_options %}<li><button type="button" class="chip-toggle" aria-pressed="false" data-skill="{{ s }}">{{ s }}</button></li>{% endfor %}</ul>
+  <p class="finder-summary" aria-live="polite" data-finder-summary></p>
+</section>
+
+<section class="wrap">
+  <form class="filters" method="get" action="{{ url_for('site.projects') }}" data-filter-form>
+    <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" value="{{ filters.q }}" placeholder="Title, topic or skill" autocomplete="off"></div>
+    <div class="field"><label for="tag">Category</label>
+      <select id="tag" name="tag"><option value="">All</option>{% for t in tags %}<option{{ ' selected' if filters.tag == t }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="stage">Stage</label>
+      <select id="stage" name="stage"><option value="">All</option>{% for s in ['Idea', 'Prototype', 'MVP', 'Launched'] %}<option{{ ' selected' if filters.stage == s }}>{{ s }}</option>{% endfor %}</select></div>
+    <label class="check inline"><input type="checkbox" name="open" value="1"{{ ' checked' if filters.open }}> Has open slots</label>
+    <button class="btn btn-ghost btn-small" type="submit">Apply filters</button>
+  </form>
+  <p class="small muted" aria-live="polite" data-result-count>{{ projects|length }} project{{ '' if projects|length == 1 else 's' }}</p>
+  <h2 class="visually-hidden">Project list</h2>
+  <div class="plist" data-project-list>
+    {% for p in projects %}{{ project_row(p) }}{% endfor %}
+  </div>
+  <div class="empty" data-empty{% if projects|length %} hidden{% endif %}>
+    <h3>No projects match those filters</h3>
+    <p>Clear the filters, or bring your own idea to the next Build Night and we will help you form a team.</p>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('site.projects') }}">Clear filters</a>
+  </div>
+</section>
+{% endblock %}

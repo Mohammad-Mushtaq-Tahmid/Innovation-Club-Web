@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set page_title %}{{ p.title }}: {{ site.club_name }}{% endset %}
+{% set page_description %}{{ p.body|truncate(150) }}{% endset %}
+{% block content %}
+<article class="wrap narrow page-head">
+  <p class="small"><a href="{{ url_for('site.news') }}">All news</a></p>
+  <h1>{{ p.title }}</h1>
+  <p class="small muted">{{ p.category }}, {{ p.created_at|cut(10)|fdate }}</p>
+  <div class="prose">{{ p.body|paragraphs }}</div>
+</article>
+{% if more|length %}
+<section class="wrap narrow section">
+  <div class="section-head"><h2>More from the club</h2></div>
+  {% for m in more %}<p><a href="{{ url_for('site.post', slug=m.slug) }}">{{ m.title }}</a></p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

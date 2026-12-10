@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set page_title %}Officer sign-in: {{ site.club_name }}{% endset %}
+{% block content %}
+<section class="wrap narrow page-head">
+  <h1>Officer sign-in</h1>
+  <form method="post" class="form" novalidate>
+    {{ csrf_field() }}
+    <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+  </form>
+  <p class="small muted">Accounts are created by a club admin with <code>npm run create-admin</code>.</p>
+</section>
+{% endblock %}

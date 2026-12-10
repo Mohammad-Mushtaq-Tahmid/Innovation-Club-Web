@@ -1,0 +1,24 @@
+{
+  "name": "innovation-club",
+  "version": "2.0.0",
+  "description": "Website and officer admin for a student innovation club",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "NODE_ENV=development node --watch server.js",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "create-admin": "node manage.js create-admin",
+    "apply-config": "node manage.js apply-config"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "nunjucks": "^3.2.4"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^10.2.1"
+  }
+}

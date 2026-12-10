@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% set page_title %}{{ admin_title|default('Admin', true) }}: {{ site.club_name }}{% endset %}
+{% block body_class %}admin{% endblock %}
+{% block header %}
+{% set ep = request.endpoint or '' %}
+{% set cur = request.view_args.res if request.view_args else none %}
+<header class="admin-bar">
+  <div class="wrap bar">
+    <a class="brand" href="{{ url_for('admin.dashboard') }}"><span class="brand-mark" aria-hidden="true">IC</span><span>Admin</span></a>
+    <nav class="admin-nav" aria-label="Admin">
+      <a href="{{ url_for('admin.dashboard') }}"{% if ep == 'admin.dashboard' %} aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{{ url_for('admin.applications') }}"{% if ep in ['admin.applications', 'admin.application'] %} aria-current="page"{% endif %}>Applications{% if nav_new %} <span class="badge">{{ nav_new }}</span>{% endif %}</a>
+      <a href="{{ url_for('admin.matcher') }}"{% if ep == 'admin.matcher' %} aria-current="page"{% endif %}>Matcher</a>
+      {% for key, label in [['projects', 'Projects'], ['events', 'Events'], ['posts', 'News'], ['officers', 'Team'], ['faqs', 'FAQ']] %}
+      <a href="{{ url_for('admin.res_list', res=key) }}"{% if cur == key or (key == 'events' and ep.startsWith('admin.rsvp')) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+      <a href="{{ url_for('admin.messages') }}"{% if ep in ['admin.messages', 'admin.message'] %} aria-current="page"{% endif %}>Messages{% if nav_unread %} <span class="badge">{{ nav_unread }}</span>{% endif %}</a>
+      <a href="{{ url_for('admin.settings') }}"{% if ep in ['admin.settings', 'admin.account'] %} aria-current="page"{% endif %}>Settings</a>
+    </nav>
+    <div class="admin-tools">
+      <a href="{{ url_for('site.home') }}">View site</a>
+      <form method="post" action="{{ url_for('admin.logout') }}">{{ csrf_field() }}<button class="btn-link" type="submit">Sign out</button></form>
+    </div>
+  </div>
+</header>
+{% endblock %}
+{% block footer %}{% endblock %}

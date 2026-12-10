@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import control %}
+{% set admin_title %}{{ 'Edit' if row else 'Add' }} {{ spec.singular }}{% endset %}
+{% block content %}
+<div class="wrap admin-main narrow">
+  <p class="small"><a href="{{ url_for('admin.res_list', res=res) }}">{{ spec.plural }}</a></p>
+  <h1>{{ 'Edit' if row else 'Add' }} {{ spec.singular }}</h1>
+  {% if errors|length %}<div class="error-summary" role="alert"><h2>Fix {{ errors|length }} thing{{ '' if errors|length == 1 else 's' }}</h2></div>{% endif %}
+  <form method="post" class="form" novalidate>{{ csrf_field() }}
+    {% for f in spec.fields %}{{ control(f, values[f.name], errors) }}{% endfor %}
+    <p><button class="btn btn-primary" type="submit">Save {{ spec.singular }}</button> <a class="btn btn-ghost" href="{{ url_for('admin.res_list', res=res) }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "admin/base.html" %}
+{% from "admin/_form.html" import control %}
+{% set admin_title %}Settings{% endset %}
+{% block content %}
+<div class="wrap admin-main narrow">
+  <h1>Site settings</h1>
+  <p class="pill-row"><a class="pill on" href="{{ url_for('admin.settings') }}">Club details</a><a class="pill" href="{{ url_for('admin.account') }}">Change password</a><a class="pill" href="{{ url_for('admin.backup') }}">Download database backup</a></p>
+  {% if errors|length %}<div class="error-summary" role="alert"><h2>Fix {{ errors|length }} thing{{ '' if errors|length == 1 else 's' }}</h2></div>{% endif %}
+  <form method="post" class="form" novalidate>{{ csrf_field() }}
+    {% for f in fields %}{{ control(f, values[f.name], errors) }}{% endfor %}
+    <p><button class="btn btn-primary" type="submit">Save settings</button></p>
+  </form>
+</div>
+{% endblock %}

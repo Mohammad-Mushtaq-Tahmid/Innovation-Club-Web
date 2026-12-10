@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import project_row, event_row %}
+{% set page_title %}{{ site.club_name }}: {{ site.tagline }}{% endset %}
+{% block body_class %}is-home{% endblock %}
+{% block content %}
+{% set next = upcoming[0] if upcoming else none %}
+
+{# The hero is a live ray tracer (public/js/render.js), the same idea as the club's own RayTracer project. #}
+<section class="stage" data-render>
+  <canvas class="stage-canvas" aria-hidden="true"></canvas>
+  <div class="wrap stage-body">
+    <div class="stage-copy">
+      <h1>{{ site.tagline }}</h1>
+      <p class="lede">{{ site.about_text.split('\n\n')[0] }}</p>
+      <p class="actions">
+        {% if site.recruiting_open %}<a class="btn btn-primary" href="{{ url_for('site.join') }}">Apply to join</a>
+        {% else %}<span class="chip">Applications are closed for now</span>{% endif %}
+        <a class="btn btn-light" href="{{ url_for('site.projects') }}">See the projects</a>
+      </p>
+    </div>
+  </div>
+  <div class="wrap stage-foot">
+    {% if next %}
+    <a class="stage-next" href="{{ url_for('site.event', slug=next.slug) }}">
+      <span class="small">Next event</span>
+      <strong>{{ next.title }}</strong>
+      <span class="countdown" data-countdown="{{ next.event_date }}T{{ next.start_time or '00:00' }}:00">{{ next.event_date|fdate }}</span>
+    </a>
+    {% endif %}
+    <div class="stage-side">
+      <ul class="stage-legend" aria-label="Our projects">
+        {% for p in featured %}
+        <li><a class="legend-link tag-{{ p.tag|tagslug }}" href="{{ url_for('site.project', slug=p.slug) }}" data-sphere>
+          <span class="dot" aria-hidden="true"></span><span class="legend-title">{{ p.title }}</span>
+          <span class="legend-meta">{% if p.capacity > 0 %}{{ p.capacity }} open slot{{ '' if p.capacity == 1 else 's' }}{% else %}Team is full{% endif %}</span></a></li>
+        {% endfor %}
+      </ul>
+      <p class="stage-hint">A ray tracer, running in your browser. Move the light, click a sphere.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="band-head">
+    <h2>What we are building</h2>
+    <p class="muted">{{ stats.active }} project{{ '' if stats.active == 1 else 's' }} in progress, {{ stats.slots }} open slot{{ '' if stats.slots == 1 else 's' }}.</p>
+    <a href="{{ url_for('site.projects') }}">Find the one that fits your skills</a>
+  </div>
+  <div class="band-body"><div class="plist">{% for p in featured %}{{ project_row(p) }}{% else %}<p>No projects are listed yet. Check back soon.</p>{% endfor %}</div></div>
+</section>
+
+<section class="wrap band">
+  <div class="band-head"><h2>How joining works</h2></div>
+  <div class="band-body">
+    <ol class="steps">
+      <li><h3>Apply</h3><p>Tell us what you can do and pick up to three projects you like. Beginners are welcome.</p></li>
+      <li><h3>Officers review</h3><p>An officer reads every application. You can follow your status with your reference code.</p></li>
+      <li><h3>Get placed in a team</h3><p>Accepted applicants are matched to a project by skills and choices, then placed by an officer.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="band-head"><h2>Coming up</h2><a href="{{ url_for('site.events') }}">All events</a></div>
+  <div class="band-body"><div class="event-list">{% for e in upcoming %}{{ event_row(e) }}{% else %}<p>No events are scheduled right now. Follow the news for updates.</p>{% endfor %}</div></div>
+</section>
+
+{% if posts|length %}
+<section class="wrap band">
+  <div class="band-head"><h2>Latest news</h2><a href="{{ url_for('site.news') }}">All news</a></div>
+  <div class="band-body"><div class="post-list">
+    {% for p in posts %}
+    <article class="post-card">
+      <p class="small muted">{{ p.category }}, {{ p.created_at|cut(10)|fdate }}</p>
+      <h3><a href="{{ url_for('site.post', slug=p.slug) }}">{{ p.title }}</a></h3>
+      <p>{{ p.body|truncate(150) }}</p>
+    </article>
+    {% endfor %}
+  </div></div>
+</section>
+{% endif %}
+
+{% if site.recruiting_open %}
+<section class="cta-band">
+  <div class="wrap">
+    <h2>Have an idea? Or want one?</h2>
+    <p>Either way there is a team for you.</p>
+    <a class="btn btn-primary" href="{{ url_for('site.join') }}">Apply to join</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/render.js') }}" defer></script>{% endblock %}

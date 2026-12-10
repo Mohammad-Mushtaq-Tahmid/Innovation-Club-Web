@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ (page_title or site.club_name)|safe }}</title>
+{% set meta_description %}{% if page_description %}{{ page_description|safe }}{% else %}{{ site.tagline }} {{ site.club_name }}{% if site.university %} at {{ site.university }}{% endif %}.{% endif %}{% endset %}
+<meta name="description" content="{{ meta_description|safe }}">
+<meta property="og:site_name" content="{{ site.club_name }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ (page_title or site.club_name)|safe }}">
+<meta property="og:description" content="{{ meta_description|safe }}">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preload" href="{{ url_for('static', filename='fonts/bricolage-grotesque-latin-opsz-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+{% block header %}
+{% set ep = request.endpoint or '' %}
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="{{ url_for('site.home') }}" class="brand"><span class="brand-mark" aria-hidden="true">IC</span><span>{{ site.club_name }}</span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <a href="{{ url_for('site.projects') }}"{% if ep in ['site.projects', 'site.project'] %} aria-current="page"{% endif %}>Projects</a>
+      <a href="{{ url_for('site.events') }}"{% if ep in ['site.events', 'site.event'] %} aria-current="page"{% endif %}>Events</a>
+      <a href="{{ url_for('site.news') }}"{% if ep in ['site.news', 'site.post'] %} aria-current="page"{% endif %}>News</a>
+      <a href="{{ url_for('site.about') }}"{% if ep == 'site.about' %} aria-current="page"{% endif %}>About</a>
+      {% if site.recruiting_open %}<a href="{{ url_for('site.join') }}" class="btn btn-primary btn-small">Apply to join</a>{% endif %}
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to the dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+{% endblock %}
+
+<main id="main">
+  {% if flashes|length %}
+  <div class="wrap flashes" role="status">
+    {% for f in flashes %}<p class="flash flash-{{ f.category }}">{{ f.msg }}</p>{% endfor %}
+  </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name">{{ site.club_name }}</p>
+      <p class="small">{% if site.university %}A student-run club at {{ site.university }}.{% endif %}{% if site.term_label %} Now running: {{ site.term_label }}.{% endif %}</p>
+      {% if site.location %}<p class="small">{{ site.location }}</p>{% endif %}
+      {% if site.address %}<p class="small">{{ site.address }}{% if site.map_url %} <a href="{{ site.map_url }}" rel="noopener">Map</a>{% endif %}</p>{% endif %}
+    </div>
+    <div>
+      <p class="footer-label">Get in touch</p>
+      {% if site.email %}<p class="small"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+      <p class="small"><a href="{{ url_for('site.contact') }}">Send us a message</a></p>
+      {% if site.instagram_url %}<p class="small"><a href="{{ site.instagram_url }}" rel="noopener">Instagram</a></p>{% endif %}
+      {% if site.github_url %}<p class="small"><a href="{{ site.github_url }}" rel="noopener">GitHub</a></p>{% endif %}
+      {% if site.wechat_id %}<p class="small">WeChat: {{ site.wechat_id }}</p>{% endif %}
+    </div>
+    <div>
+      <p class="footer-label">Members</p>
+      <p class="small"><a href="{{ url_for('site.status') }}">Check your application</a></p>
+      <p class="small"><a href="{{ url_for('site.events_ics') }}">Subscribe to the event calendar</a></p>
+      <p class="small"><a href="{{ url_for('admin.dashboard') }}">{{ 'Admin' if is_admin else 'Officer sign-in' }}</a></p>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>
